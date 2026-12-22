@@ -15,9 +15,7 @@ def get_llm():
 def format_docs(docs):
     return "\n\n".join([doc.page_content for doc in docs])
 
-def build_rag_chain(transcript:str):
-
-    vector_store = build_vector_store(transcript)
+def _make_chain(vector_store):
 
     retriever = get_retriever(vector_store, k = 4)
 
@@ -55,39 +53,14 @@ Context from meeting transcript:
     return rag_chain
 
 
-def load_rag_chain():
-    vector_store = load_vector_store()
-    retriver = get_retriever()
+def build_rag_chain(transcript: str):
+    """Index a transcript and return a chain that answers from it alone."""
+    return _make_chain(build_vector_store(transcript))
 
-    llm = get_llm()
-    prompt = ChatPromptTemplate.from_messages([
-        (
-            "system",
-            """You are an expert meeting assistant. Answer the user's question 
-based ONLY on the meeting transcript context provided below.
 
-If the answer is not found in the context, say: 
-"I could not find this information in the meeting transcript."
-
-Always be concise and precise. If quoting someone, mention it clearly.
-
-Context from meeting transcript:
-{context}""",
-        ),
-        ("human", "{question}"),
-    ])
-
-    rag_chain = (
-        {
-            "context":  retriver| RunnableLambda(format_docs),
-            "question": RunnablePassthrough(),
-        }
-        | prompt
-        | llm
-        | StrOutputParser()
-    )
-
-    return rag_chain
+def load_rag_chain(transcript: str):
+    """Reopen the index of a transcript that was already processed."""
+    return _make_chain(load_vector_store(transcript))
 
 
 def ask_question(rag_chain, question:str) -> str:

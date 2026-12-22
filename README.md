@@ -1,2 +1,50 @@
-# AI-Video-Assistant-with-RAG
-An end-to-end AI-powered application that transforms videos into an interactive knowledge base using Retrieval-Augmented Generation (RAG). Users can upload local videos or provide YouTube links to automatically generate transcripts, AI summaries, action items, key decisions, and ask natural language questions grounded in the video content.
+# AI Video Assistant with RAG
+
+Turns a YouTube link or an uploaded audio/video file into a transcript, summary,
+action items, key decisions and open questions, then answers questions about it.
+
+```
+YouTube / upload -> 16 kHz mono WAV -> 10-min chunks -> Whisper (English)
+                                                     -> Sarvam AI (Hinglish to English)
+transcript -> map-reduce summary, action items, decisions, open questions
+           -> 500-char chunks -> MiniLM embeddings -> ChromaDB -> top 4 -> Mistral
+```
+
+- **One index per video.** Each transcript gets its own Chroma collection, so an
+  answer about one video never draws on another.
+- **Hinglish support.** Audio is sent to Sarvam in 25-second pieces to stay under
+  its 30-second limit, and comes back as English text.
+- **Grounded answers.** The model is told to answer only from the retrieved
+  transcript, and to say so when the answer is not there.
+
+## Run
+
+Install [ffmpeg](https://ffmpeg.org/download.html), then:
+
+```
+pip install -r requirements.txt
+streamlit run app.py        # web app
+python main.py              # command line
+```
+
+Create a `.env` file:
+
+```
+MISTRAL_API_KEY=...
+SARVAM_API_KEY=...          # only for Hinglish
+WHISPER_MODEL=small         # optional
+```
+
+## Test
+
+The tests run offline with fake models, so no API keys are needed.
+
+```
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+## Limitations
+
+- YouTube often blocks downloads from cloud servers. Run locally or upload a file.
+- Transcripts have no speaker labels, so action-item owners come only from what is said.

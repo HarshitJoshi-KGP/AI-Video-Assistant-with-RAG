@@ -60,7 +60,8 @@ def chunk_audio(wav_path : str , chunk_minutes : int = 10) -> list:
 def process_input(source: str) -> list:
     if source.startswith("http://") or source.startswith("https://"):
         print("Detected YouTube URL. Downloading audio...")
-        wav_path = download_youtube_audio(source)
+        # Same 16 kHz mono format as uploads: far smaller chunks
+        wav_path = convert_to_wav(download_youtube_audio(source))
     else:
         print("Detected local file. Converting to WAV...")
         wav_path = convert_to_wav(source)

@@ -1,12 +1,17 @@
-import os 
+import hashlib
+
 from langchain_chroma import Chroma 
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
 CHROMA_DIR = "vector_db"
-COLLECTION_NAME = "meeting_transcript"
 EMBEDDING_MODEL  = "all-MiniLM-L6-v2"
+
+def collection_name_for(transcript: str) -> str:
+    """One collection per transcript, so retrieval never mixes videos."""
+    digest = hashlib.sha256(transcript.encode("utf-8")).hexdigest()
+    return f"transcript_{digest[:32]}"
 
 def get_embeddings():
     return HuggingFaceEmbeddings(
@@ -29,10 +34,13 @@ def build_vector_store(transcript : str)->Chroma:
     ]
 
     embeddings = get_embeddings()
+    name = collection_name_for(transcript)
     vector_store = Chroma.from_documents(
         documents= docs,
         embedding=embeddings,
-        collection_name=COLLECTION_NAME,
+        # Stable ids: processing the same video again overwrites, not duplicates
+        ids=[f"{name}_{i}" for i in range(len(docs))],
+        collection_name=name,
         persist_directory=CHROMA_DIR
     )
 
@@ -40,10 +48,10 @@ def build_vector_store(transcript : str)->Chroma:
 
 
 
-def load_vector_store() ->Chroma:
+def load_vector_store(transcript: str) -> Chroma:
     embeddings = get_embeddings()
     vector_store = Chroma(
-        collection_name=COLLECTION_NAME,
+        collection_name=collection_name_for(transcript),
         embedding_function= embeddings,
         persist_directory=CHROMA_DIR
     )

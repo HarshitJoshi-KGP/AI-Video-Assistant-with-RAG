@@ -1,4 +1,3 @@
-import whisper
 import os
 import requests
 from pydub import AudioSegment
@@ -23,6 +22,8 @@ def load_model():
     global _model  
 
     if _model is None: 
+        import whisper  # heavy, and not needed for Hinglish
+
         print(f"Loading Whisper model: {WHISPER_MODEL} ...")
         _model = whisper.load_model(WHISPER_MODEL) 
         print("Whisper model loaded.")
@@ -120,4 +121,4 @@ def transcribe_all(chunks: list, language: str = "english") -> str:
 
     print("Transcription complete.")
 
-    return full_transcript.strip()  
+    return full_transcript.strip()

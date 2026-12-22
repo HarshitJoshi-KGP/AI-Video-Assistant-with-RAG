@@ -1,0 +1,14 @@
+# Test dependencies only: leaves out Whisper and PyTorch, which the tests fake
+pytest>=8.0
+streamlit>=1.37.0
+python-dotenv>=1.0.1
+langchain-core
+langchain-mistralai
+langchain-text-splitters
+chromadb
+langchain-chroma
+langchain-huggingface
+pydub
+audioop-lts; python_version >= "3.13"
+yt-dlp
+requests

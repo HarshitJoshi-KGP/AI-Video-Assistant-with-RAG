@@ -104,6 +104,7 @@ if process_button:
                 st.write("🧠 Building RAG Engine...")
                 rag_chain = build_rag_chain(transcript)
                 
+                st.session_state.chat_history = []  # old answers were about another video
                 st.session_state.processed_data = {
                     "title": title,
                     "transcript": transcript,

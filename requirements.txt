@@ -1,50 +1,21 @@
-# ===================================================
-# AI Meeting Assistant
-# ===================================================
-
-# ---------- UI ----------
+# UI
 streamlit>=1.37.0
-
-# ---------- Environment ----------
 python-dotenv>=1.0.1
 
-# ---------- LLM ----------
-langchain
+# LLM
 langchain-core
-langchain-community
 langchain-mistralai
+langchain-text-splitters
 
-# ---------- Whisper ----------
+# Transcription and audio (also needs ffmpeg, see packages.txt)
 openai-whisper
-torch
-torchaudio
-torchvision
-ffmpeg-python
-
-# ---------- YouTube ----------
 yt-dlp
+pydub
+audioop-lts; python_version >= "3.13"
+requests
 
-# ---------- RAG ----------
+# RAG
 chromadb
 langchain-chroma
-sentence-transformers
 langchain-huggingface
-faiss-cpu
-
-# ---------- Document Loaders ----------
-pypdf
-beautifulsoup4
-unstructured
-
-# ---------- Export ----------
-fpdf2
-
-# ---------- API ----------
-fastapi
-uvicorn
-
-# ---------- Utilities ----------
-numpy<2
-requests
-pydub
-tiktoken
+sentence-transformers

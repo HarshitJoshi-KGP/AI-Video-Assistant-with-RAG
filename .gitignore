@@ -1,2 +1,9 @@
 .env
 __pycache__/
+.pytest_cache/
+.venv/
+
+# Generated from user media: never commit
+vector_db/
+downloads/
+uploads/
