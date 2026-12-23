@@ -25,3 +25,22 @@ def test_processing_a_new_video_clears_the_old_chat(monkeypatch):
     assert not app.exception and not app.error
     assert app.session_state.processed_data["transcript"] == "transcript"
     assert app.session_state.chat_history == []
+
+
+def test_keys_in_env_file_reach_the_transcriber(tmp_path):
+    """Regression: .env was loaded after the transcriber had already read SARVAM_API_KEY."""
+    import os
+    import subprocess
+    import sys
+
+    root = Path(APP).parent
+    for name in ("core", "utils", "main.py"):
+        os.symlink(root / name, tmp_path / name)
+    (tmp_path / ".env").write_text("SARVAM_API_KEY=from-dotenv\n")
+    env = {k: v for k, v in os.environ.items() if k != "SARVAM_API_KEY"}
+    # dotenv looks next to the file that calls it, so run a copy rather than the link
+    os.unlink(tmp_path / "main.py")
+    (tmp_path / "main.py").write_text((root / "main.py").read_text(encoding="utf-8"), encoding="utf-8")
+    code = "import main; from core import transcriber; print(transcriber.SARVAM_API_KEY)"
+    out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert out.stdout.strip() == "from-dotenv", out.stderr

@@ -1,6 +1,10 @@
 import streamlit as st
 import os
+import shutil
+import tempfile
 from dotenv import load_dotenv
+
+load_dotenv()  # before the imports below: they read keys when loaded
 
 # Import your existing logic
 from utils.audio_processor import process_input
@@ -15,8 +19,6 @@ st.set_page_config(
     page_icon="🤖",
     layout="wide"
 )
-
-load_dotenv()
 
 # Custom CSS for better styling
 st.markdown("""
@@ -34,6 +36,8 @@ st.markdown("""
 # --- Session State Initialization ---
 if 'processed_data' not in st.session_state:
     st.session_state.processed_data = None
+if 'upload_dir' not in st.session_state:  # one folder per visitor: names must not collide
+    st.session_state.upload_dir = tempfile.mkdtemp(prefix='video_assistant_')
 if 'chat_history' not in st.session_state:
     st.session_state.chat_history = []
 
@@ -53,8 +57,8 @@ with st.sidebar:
             type=["mp4", "mp3", "wav", "m4a", "mov", "mkv"],
         )
         if uploaded_file is not None:
-            os.makedirs("uploads", exist_ok=True)
-            temp_path = os.path.join("uploads", uploaded_file.name)
+            os.makedirs(st.session_state.upload_dir, exist_ok=True)
+            temp_path = os.path.join(st.session_state.upload_dir, os.path.basename(uploaded_file.name))
             with open(temp_path, "wb") as f:
                 f.write(uploaded_file.getbuffer())
             source_input = temp_path
@@ -128,6 +132,9 @@ if process_button:
                 )
             else:
                 st.error(f"An error occurred: {e}")
+        finally:
+            # The transcript is all we keep. The upload is written again if they retry.
+            shutil.rmtree(st.session_state.upload_dir, ignore_errors=True)
 
 # --- Display Results ---
 if st.session_state.processed_data:
