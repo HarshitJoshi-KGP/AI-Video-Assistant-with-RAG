@@ -1,5 +1,7 @@
 # AI Video Assistant with RAG
 
+[![tests](https://github.com/HarshitJoshi-KGP/AI-Video-Assistant-with-RAG/actions/workflows/tests.yml/badge.svg)](https://github.com/HarshitJoshi-KGP/AI-Video-Assistant-with-RAG/actions/workflows/tests.yml)
+
 Turns a YouTube link or an uploaded audio/video file into a transcript, summary,
 action items, key decisions and open questions, then answers questions about it.
 
@@ -34,6 +36,8 @@ MISTRAL_API_KEY=...
 SARVAM_API_KEY=...          # only for Hinglish
 WHISPER_MODEL=small         # optional
 ```
+
+Best run locally. The app loads PyTorch, Whisper and an embedding model, which is a tight fit for free hosting.
 
 ## Test
 
