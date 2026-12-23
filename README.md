@@ -1,6 +1,7 @@
 # AI Video Assistant with RAG
 
 [![tests](https://github.com/HarshitJoshi-KGP/AI-Video-Assistant-with-RAG/actions/workflows/tests.yml/badge.svg)](https://github.com/HarshitJoshi-KGP/AI-Video-Assistant-with-RAG/actions/workflows/tests.yml)
+[![Live demo](https://img.shields.io/badge/demo-Streamlit-ff4b4b.svg)](https://nayi8hdwhc4prda9nia6pm.streamlit.app/)
 
 Turns a YouTube link or an uploaded audio/video file into a transcript, summary,
 action items, key decisions and open questions, then answers questions about it.
